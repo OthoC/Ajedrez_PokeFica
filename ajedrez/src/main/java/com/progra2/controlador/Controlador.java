@@ -59,6 +59,10 @@ public final class Controlador {
         vista.dibujar(p,origen);
         ultimo=System.nanoTime()/1000000;
         pausa=false;
+        if (p.tablero.estaTerminada()) {
+            vista.resultado(p);
+            return;
+        }
         computadora();
     }
 
@@ -75,6 +79,9 @@ public final class Controlador {
     }
     public void reiniciar() {
         if (vista.confirmar("¿Empezar otra partida con los mismos jugadores?")) abrir(partida.nueva());
+    }
+    public void revancha() {
+        if (partida!=null && partida.tablero.estaTerminada()) abrir(partida.nueva());
     }
     public void guardar() {
         tic();
@@ -148,7 +155,7 @@ public final class Controlador {
         registrar();
         vista.dibujar(partida,-1);
         vista.sonido(3);
-        vista.aviso(partida.tablero.getMensaje());
+        vista.resultado(partida);
     }
     private void computadora() {
         if (!partida.juegaCPU()) return;

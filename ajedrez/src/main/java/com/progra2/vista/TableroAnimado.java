@@ -51,12 +51,16 @@ final class TableroAnimado extends JPanel {
             Pieza p=tablero.pieza(i);
             Sprite sprite=Sprite.de(p);
             if (sprite==null || ocultar(i)) continue;
-            boolean celebra=tablero.ganador()==p.color;
+            boolean celebra=viaje==null && tablero.ganador()==p.color;
             boolean saltando=i==seleccion && ms-salto<480;
             String accion=celebra?"Pose":saltando?"Hop":"Idle";
             double ciclo=saltando?(ms-salto)/480.0:ms/(celebra?620.0:1300.0)+i*.137;
+            int x=i%8*lado, y=i/8*lado;
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(p.esBlanca()?new java.awt.Color(241,255,249,190):new java.awt.Color(19,15,40,180));
+            g.fillOval(x+lado/5,y+lado*3/4,lado*3/5,lado/5);
             sprite.pintar(g,accion,ciclo,celebra?0:p.esBlanca()?4:0,
-                    (i%8)*lado+lado/2,(i/8)*lado+lado/2,lado);
+                    x+lado/2,y+lado/2,lado*91/100);
         }
         if (viaje!=null) pintarViaje(g,lado,ms-viaje.inicio);
         g.dispose();
@@ -77,7 +81,7 @@ final class TableroAnimado extends JPanel {
             Sprite victima=Sprite.de(p);
             if (victima!=null) {
                 victima.pintar(copia,ms<410?"Idle":"Hurt",Math.max(0,ms-410)/250.,
-                        p.esBlanca()?4:0,vx+lado/2,vy+lado/2,lado);
+                        p.esBlanca()?4:0,vx+lado/2,vy+lado/2,lado*91/100);
             } else {
                 copia.translate(vx,vy);
                 new Ficha(viaje.victima).paintIcon(getComponent(c),copia,0,0);
@@ -88,10 +92,16 @@ final class TableroAnimado extends JPanel {
         if (atacante!=null) {
             int fila=dy==0?(dx>0?6:2):dy<0?4+Integer.signum(dx):Math.floorMod(-Integer.signum(dx),8);
             boolean golpe=ataque && ms>=300 && ms<570;
-            atacante.pintar(g,golpe?"Attack":"Walk",golpe?(ms-300)/270.:ms/440.,fila,x,y,lado);
+            atacante.pintar(g,golpe?"Attack":"Walk",golpe?(ms-300)/270.:ms/440.,fila,x,y,lado*91/100);
         } else {
-            g.translate(x-lado/2,y-lado/2);
-            new Ficha(viaje.atacante).paintIcon(getComponent(a),g,0,0);
+            Graphics2D copia=(Graphics2D)g.create();
+            copia.translate(x-lado/2,y-lado/2);
+            new Ficha(viaje.atacante).paintIcon(getComponent(a),copia,0,0);
+            copia.dispose();
+        }
+        if (ataque) {
+            // En la captura al paso el peón desaparece fuera del destino.
+            EfectoCaptura.pintar(g,viaje.atacante,ms,x,y,c%8*lado+lado/2,c/8*lado+lado/2,lado);
         }
     }
 }

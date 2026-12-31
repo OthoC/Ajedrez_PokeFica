@@ -1,5 +1,11 @@
 package com.progra2.vista;
 
+import com.progra2.modelo.Reina;
+import com.progra2.modelo.Alfil;
+import com.progra2.modelo.Torre;
+import com.progra2.modelo.Caballo;
+import com.progra2.modelo.Color;
+
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.nio.file.*;
@@ -27,6 +33,15 @@ public class VistaPrueba {
         try {
             SwingUtilities.invokeAndWait(()->{
                 if (!Sprite.PIKACHU.disponible() || !Sprite.MEWTWO.disponible()) throw new AssertionError("Faltan animaciones");
+                if (Sprite.de(new Reina(Color.BLANCAS))!=Sprite.MEW ||
+                        Sprite.de(new Reina(Color.NEGRAS))!=Sprite.MEW)
+                    throw new AssertionError("Falta la animación de Mew en una reina");
+                for (Color equipo:Color.values()) {
+                    if (Sprite.de(new Alfil(equipo))!=Sprite.ALAKAZAM ||
+                            Sprite.de(new Torre(equipo))!=Sprite.SNORLAX ||
+                            Sprite.de(new Caballo(equipo))!=Sprite.RAPIDASH)
+                        throw new AssertionError("Faltan animaciones en "+equipo);
+                }
                 VentanaAjedrez vista=new VentanaAjedrez();
                 vista.setSize(1010,720);
                 buscar(vista,"Iniciar partida").doClick();

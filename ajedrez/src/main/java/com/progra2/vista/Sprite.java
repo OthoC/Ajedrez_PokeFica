@@ -4,23 +4,40 @@ import java.awt.*;
 import com.progra2.modelo.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
-import java.util.*;
 import javax.imageio.ImageIO;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.*;
 
 final class Sprite {
+    private static final String[] ACCIONES={"Idle","Hop","Walk","Attack","Hurt","Pose"};
     static final Sprite PIKACHU=new Sprite("pikachu",36);
-    static final Sprite MEWTWO=new Sprite("mewtwo",33);
+    static final Sprite MEWTWO=new Sprite("mewtwo",38);
+    static final Sprite MEW=new Sprite("mew",37);
+    static final Sprite ALAKAZAM=new Sprite("alakazam",35);
+    static final Sprite SNORLAX=new Sprite("snorlax",38);
+    static final Sprite RAPIDASH=new Sprite("rapidash",41);
     private final int escalaBase;
 
     static Sprite de(Pieza pieza) {
-        Sprite sprite=pieza instanceof Peon ? PIKACHU : pieza instanceof Rey ? MEWTWO : null;
+        Sprite sprite=null;
+        if (pieza instanceof Peon) sprite=PIKACHU;
+        else if (pieza instanceof Rey) sprite=MEWTWO;
+        else if (pieza instanceof Reina) sprite=MEW;
+        else if (pieza instanceof Alfil) sprite=ALAKAZAM;
+        else if (pieza instanceof Torre) sprite=SNORLAX;
+        else if (pieza instanceof Caballo) sprite=RAPIDASH;
         return sprite!=null && sprite.disponible() ? sprite : null;
     }
 
     private record Hoja(BufferedImage imagen, int ancho, int alto, int[] tiempos, int total) {}
-    private final Map<String,Hoja> hojas=new HashMap<>();
+    private final Hoja[] hojas=new Hoja[ACCIONES.length];
+
+    private static int indice(String accion) {
+        for (int i=0;i<ACCIONES.length;i++) {
+            if (ACCIONES[i].equals(accion)) return i;
+        }
+        return -1;
+    }
 
     private Sprite(String carpeta,int escalaBase) {
         this.escalaBase=escalaBase;
@@ -32,7 +49,8 @@ final class Sprite {
             for (int i=0;i<lista.getLength();i++) {
                 Element e=(Element)lista.item(i);
                 String nombre=e.getElementsByTagName("Name").item(0).getTextContent();
-                if (!Set.of("Idle","Hop","Walk","Attack","Hurt","Pose").contains(nombre)) continue;
+                int posicion=indice(nombre);
+                if (posicion<0) continue;
                 int ancho=numero(e,"FrameWidth"), alto=numero(e,"FrameHeight");
                 NodeList duraciones=e.getElementsByTagName("Duration");
                 int[] tiempos=new int[duraciones.getLength()];
@@ -45,21 +63,28 @@ final class Sprite {
                     BufferedImage imagen=ImageIO.read(png);
                     if (imagen.getWidth()!=ancho*tiempos.length || imagen.getHeight()!=alto*8)
                         throw new IOException("Dimensiones incorrectas en "+nombre);
-                    hojas.put(nombre,new Hoja(imagen,ancho,alto,tiempos,total));
+                    hojas[posicion]=new Hoja(imagen,ancho,alto,tiempos,total);
                 }
             }
+            // Si no hay pose de victoria, celebra con el salto de la pieza.
+            if (hojas[indice("Pose")]==null) hojas[indice("Pose")]=hojas[indice("Hop")];
         } catch (Exception error) {
-            hojas.clear();
+            for (int i=0;i<hojas.length;i++) hojas[i]=null;
             System.err.println(carpeta+" no disponible. "+error);
         }
     }
-    boolean disponible() { return hojas.size()==6; }
+    boolean disponible() {
+        for (Hoja hoja:hojas) if (hoja==null) return false;
+        return true;
+    }
     private static int numero(Element e,String campo) {
         return Integer.parseInt(e.getElementsByTagName(campo).item(0).getTextContent());
     }
 
     void pintar(Graphics2D g,String accion,double ciclo,int fila,int x,int y,int lado) {
-        Hoja hoja=hojas.get(accion);
+        Hoja hoja=hojas[indice(accion)];
+        // De perfil se distinguen mejor las patas y la crin.
+        if (this==RAPIDASH && accion.equals("Idle")) fila=fila==4 ? 3 : 7;
         int columna=0;
         double instante=(ciclo-Math.floor(ciclo))*hoja.total;
         while (columna<hoja.tiempos.length-1 && instante>=hoja.tiempos[columna]) columna++;
