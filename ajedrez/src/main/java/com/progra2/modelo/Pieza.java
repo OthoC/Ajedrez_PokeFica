@@ -1,26 +1,34 @@
 package com.progra2.modelo;
 
-// Cada objeto representa una pieza del tablero.
-public class Pieza {
-    private String tipo;
-    private String pokemon;
-    private boolean blanca;
+public abstract class Pieza {
+    public final Color color;
+    public final char codigo;
+    public final int valor;
+    private final String pokemon;
 
-    public Pieza(String tipo, boolean blanca) {
-        this.tipo = tipo;
-        this.blanca = blanca;
-
-        switch (tipo) {
-            case "Rey": pokemon = "Mewtwo"; break;
-            case "Reina": pokemon = "Mew"; break;
-            case "Torre": pokemon = "Snorlax"; break;
-            case "Alfil": pokemon = "Alakazam"; break;
-            case "Caballo": pokemon = "Rapidash"; break;
-            default: pokemon = "Pikachu"; break;
-        }
+    protected Pieza(Color color, char codigo, int valor, String pokemon) {
+        this.color = color;
+        this.codigo = codigo;
+        this.valor = valor;
+        this.pokemon = pokemon;
     }
-
-    public String getTipo() { return tipo; }
+    public boolean esBlanca() { return color == Color.BLANCAS; }
+    public String getTipo() { return getClass().getSimpleName(); }
     public String getPokemon() { return pokemon; }
-    public boolean esBlanca() { return blanca; }
+    public String icono() { return "" + (char)(0x265A + "kqrbnp".indexOf(codigo)); }
+
+    // Desplazamiento de ataque. El tablero comprueba obstáculos y seguridad del rey.
+    abstract boolean ataca(int filas, int columnas);
+
+    static Pieza crear(char tipo, Color color) {
+        return switch (tipo) {
+            case 'p' -> new Peon(color);
+            case 'r' -> new Torre(color);
+            case 'n' -> new Caballo(color);
+            case 'b' -> new Alfil(color);
+            case 'q' -> new Reina(color);
+            case 'k' -> new Rey(color);
+            default -> throw new IllegalArgumentException();
+        };
+    }
 }

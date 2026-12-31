@@ -1,169 +1,234 @@
 package com.progra2.vista;
 
-import com.progra2.modelo.Pieza;
-import com.progra2.modelo.Tablero;
+import com.progra2.controlador.Controlador;
+import com.progra2.modelo.*;
+import com.progra2.modelo.Color;
+import javax.swing.*;
+import javax.sound.sampled.*;
+import java.awt.*;
+import java.util.Map;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.SwingConstants;
-
-public class VentanaAjedrez extends JFrame implements ActionListener {
-    private Tablero tablero;
-    private JButton[][] botones;
-    private JButton reiniciar;
-    private JLabel turno;
-    private JLabel mensaje;
-    private int filaSeleccionada = -1;
-    private int columnaSeleccionada = -1;
+public class VentanaAjedrez extends JPanel {
+    private static final java.awt.Color FONDO=new java.awt.Color(0x142738),
+            TEXTO=new java.awt.Color(0xf5f4e9), MENTA=new java.awt.Color(0x84ecc5);
+    private final Controlador control=new Controlador(this);
+    private final CardLayout cartas=new CardLayout();
+    private final JPanel raiz=new JPanel(cartas);
+    private final TableroAnimado tablero=new TableroAnimado();
+    private final JButton[] casillas=new JButton[64];
+    private final JLabel[] relojes={etiqueta("",17),etiqueta("",17)};
+    private final JLabel[] bajas={etiqueta("",15),etiqueta("",15)};
+    private final JLabel turno=etiqueta("",19), mensaje=etiqueta("",14);
+    private final JTextArea historial=new JTextArea();
+    private final JCheckBox audio=new JCheckBox("Sonido",true);
 
     public VentanaAjedrez() {
-        tablero = new Tablero();
-        botones = new JButton[8][8];
-        setTitle("Ajedrez PokeFica - Etapa 2");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLayout(new BorderLayout(8, 8));
-
-        JPanel cabecera = new JPanel(new GridLayout(3, 1));
-        JLabel titulo = new JLabel("AJEDREZ POKEFICA", SwingConstants.CENTER);
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 24));
-        turno = new JLabel("", SwingConstants.CENTER);
-        cabecera.add(titulo);
-        cabecera.add(turno);
-        cabecera.add(new JLabel("Dos jugadores locales | Selecciona una pieza y su destino",
-                SwingConstants.CENTER));
-        add(cabecera, BorderLayout.NORTH);
-
-        JPanel cuadricula = new JPanel(new GridLayout(8, 8));
-        cuadricula.setPreferredSize(new Dimension(800, 560));
-        for (int fila = 0; fila < 8; fila++) {
-            for (int columna = 0; columna < 8; columna++) {
-                JButton boton = new JButton();
-                boton.setFont(new Font("SansSerif", Font.BOLD, 12));
-                boton.setOpaque(true);
-                boton.setFocusPainted(false);
-                boton.addActionListener(this);
-                botones[fila][columna] = boton;
-                cuadricula.add(boton);
-            }
-        }
-        add(cuadricula, BorderLayout.CENTER);
-
-        JPanel pie = new JPanel(new GridLayout(3, 1, 0, 4));
-        mensaje = new JLabel("", SwingConstants.CENTER);
-        pie.add(mensaje);
-        pie.add(new JLabel("Etapa 2: jaque, mate y ahogado | Pendientes: enroque, captura al paso y otras tablas.",
-                SwingConstants.CENTER));
-        reiniciar = new JButton("Reiniciar partida");
-        reiniciar.addActionListener(this);
-        pie.add(reiniciar);
-        add(pie, BorderLayout.SOUTH);
-        actualizar();
-        pack();
-        setMinimumSize(new Dimension(760, 660));
-        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+        add(raiz);
+        raiz.add(inicio(),"menu");
+        raiz.add(juego(),"juego");
     }
 
-    @Override
-    public void actionPerformed(ActionEvent evento) {
-        if (evento.getSource() == reiniciar) {
-            int respuesta = JOptionPane.showConfirmDialog(this, "¿Reiniciar la partida?",
-                    "Nueva partida", JOptionPane.YES_NO_OPTION);
-            if (respuesta == JOptionPane.YES_OPTION) {
-                tablero.reiniciar();
-                filaSeleccionada = -1;
-                columnaSeleccionada = -1;
-                actualizar();
-            }
-            return;
-        }
-        for (int fila = 0; fila < 8; fila++) {
-            for (int columna = 0; columna < 8; columna++) {
-                if (evento.getSource() == botones[fila][columna]) {
-                    seleccionar(fila, columna);
-                    return;
+    private static JPanel panel(LayoutManager layout) {
+        JPanel p=new JPanel(layout);
+        p.setBackground(FONDO);
+        return p;
+    }
+    private static JLabel etiqueta(String texto,int tam) {
+        JLabel l=new JLabel(texto);
+        l.setForeground(TEXTO);
+        l.setFont(new Font("SansSerif",Font.BOLD,tam));
+        return l;
+    }
+    private static JButton boton(String texto,Runnable accion) {
+        JButton b=new JButton(texto);
+        b.setBackground(MENTA);
+        b.setForeground(FONDO);
+        b.setFocusPainted(false);
+        b.addActionListener(e->accion.run());
+        return b;
+    }
+    private JPanel inicio() {
+        JPanel p=panel(new GridBagLayout()), opciones=panel(new GridLayout(0,1,0,9));
+        JLabel titulo=etiqueta("PokeFica",42);
+        titulo.setForeground(MENTA);
+        opciones.add(titulo);
+        opciones.add(etiqueta("AJEDREZ    /    Partida local",15));
+        JTextField b=new JTextField("Jugador 1"), n=new JTextField("Jugador 2");
+        JCheckBox cpu=new JCheckBox("Jugar contra la computadora");
+        cpu.addActionListener(e->n.setEnabled(!cpu.isSelected()));
+        opciones.add(cpu);
+        opciones.add(etiqueta("Blancas",14));
+        opciones.add(b);
+        opciones.add(etiqueta("Negras",14));
+        opciones.add(n);
+        Integer[] tiempos={0,3,5,10,15,30,60};
+        JComboBox<String> tiempo=new JComboBox<>(new String[]{"Sin reloj","3 minutos","5 minutos","10 minutos",
+                "15 minutos","30 minutos","60 minutos"});
+        opciones.add(tiempo);
+        opciones.add(boton("Iniciar partida",()->control.nueva(b.getText(),n.getText(),cpu.isSelected(),
+                tiempos[tiempo.getSelectedIndex()])));
+        opciones.add(boton("Cargar partida",control::cargar));
+        opciones.add(boton("Victorias por jugador",control::estadisticas));
+        opciones.setPreferredSize(new Dimension(340,508));
+        p.add(opciones);
+        return p;
+    }
+
+    private JPanel juego() {
+        JPanel p=panel(new BorderLayout(18,10));
+        p.setBorder(BorderFactory.createEmptyBorder(16,16,16,16));
+
+        for (int i=0;i<64;i++) {
+            int indice=i;
+            JButton b=new JButton() {
+                @Override protected void paintComponent(Graphics g) {
+                    super.paintComponent(g);
+                    g.setColor(FONDO);
+                    g.setFont(new Font("SansSerif",Font.BOLD,11));
+                    if (indice%8==0) g.drawString(""+(8-indice/8),4,13);
+                    if (indice/8==7) g.drawString(Movimiento.nombre(indice).substring(0,1),
+                            getWidth()-12,getHeight()-5);
                 }
+            };
+            b.setFocusPainted(false);
+            b.addActionListener(e->control.pulsar(indice));
+            b.setMargin(new Insets(0,0,0,0));
+            b.setOpaque(true);
+            casillas[i]=b;
+            tablero.add(b);
+        }
+        JPanel marco=new JPanel(null) {
+            public void doLayout() {
+                int lado=Math.min(getWidth(),getHeight())/8*8;
+                tablero.setBounds((getWidth()-lado)/2,(getHeight()-lado)/2,lado,lado);
             }
+        };
+        marco.setBackground(FONDO);
+        marco.add(tablero);
+        p.add(marco);
+        JPanel lateral=panel(new BorderLayout(0,10)), info=panel(new GridLayout(0,1,0,5));
+        lateral.setPreferredSize(new Dimension(265,0));
+        info.add(etiqueta("PokeFica",26));
+        info.add(turno);
+        info.add(mensaje);
+        for (int i=0;i<2;i++) { info.add(relojes[i]); info.add(bajas[i]); }
+        info.add(etiqueta("MOVIMIENTOS",12));
+        lateral.add(info,BorderLayout.NORTH);
+        historial.setEditable(false);
+        historial.setFont(new Font("Monospaced",Font.PLAIN,15));
+        historial.setBackground(new java.awt.Color(0x20384d));
+        historial.setForeground(TEXTO);
+        lateral.add(new JScrollPane(historial));
+        JPanel acciones=panel(new GridLayout(0,2,6,6));
+        acciones.add(boton("Deshacer",control::deshacer));
+        acciones.add(boton("Guardar",control::guardar));
+        acciones.add(boton("Reiniciar",control::reiniciar));
+        acciones.add(boton("Menú",control::menu));
+        acciones.add(audio);
+        lateral.add(acciones,BorderLayout.SOUTH);
+        p.add(lateral,BorderLayout.EAST);
+        return p;
+    }
+
+    public boolean animando() { return tablero.ocupado(); }
+    public void cancelarAnimacion() { tablero.cancelar(); }
+    public boolean animar(Movimiento m,Pieza origen,Pieza destino,int casilla,Runnable fin) {
+        if (Sprite.de(origen)==null && Sprite.de(destino)==null) return false;
+        tablero.iniciar(m,origen,destino,casilla,fin);
+        return true;
+    }
+    public void menu() { cartas.show(raiz,"menu"); }
+    public void dibujar(Partida partida,int origen) {
+        cartas.show(raiz,"juego");
+        Tablero t=partida.tablero;
+        tablero.actualizar(t,origen);
+        turno.setText(t.estaTerminada()?"Fin de partida":partida.juegaCPU()?"CPU pensando…":
+                t.esTurnoBlancas()?"Juegan blancas":"Juegan negras");
+        mensaje.setText(t.getMensaje());
+        mensaje.setToolTipText(t.getMensaje());
+        for (int i=0;i<64;i++) {
+            JButton b=casillas[i];
+            Pieza pieza=t.pieza(i);
+            boolean destino=origen>=0 && t.legal(origen,i);
+            int fondo=(i/8+i%8)%2==0?0xe6ebd9:0x67948e;
+            if (destino) fondo=pieza==null?0x99e6a6:0xffb279;
+            if (pieza instanceof Rey && t.estaEnJaque(pieza.esBlanca())) fondo=0xef7376;
+            b.setBackground(new java.awt.Color(fondo));
+            b.setBorder(i==origen?BorderFactory.createLineBorder(new java.awt.Color(0xffce55),5):
+                    BorderFactory.createEmptyBorder());
+            boolean animada=Sprite.de(pieza)!=null;
+            b.setIcon(pieza==null || animada || tablero.ocultar(i)?null:new Ficha(pieza));
+            b.setText(destino && pieza==null?"●":"");
+            b.setForeground(FONDO);
+            String descripcion=Movimiento.nombre(i)+(pieza==null?"":" · "+pieza.getTipo()+" · "+pieza.getPokemon());
+            b.setToolTipText(descripcion);
+            b.getAccessibleContext().setAccessibleName(descripcion);
+        }
+        for (Color c:Color.values()) {
+            StringBuilder texto=new StringBuilder("Bajas   ");
+            for (Pieza p:t.capturas()) if (p.color==c) texto.append(p.icono());
+            bajas[c.ordinal()].setText(texto.toString());
+        }
+        StringBuilder texto=new StringBuilder();
+        int i=0;
+        for (Movimiento m:t.movimientos()) {
+            if (i%2==0) texto.append(String.format("%3d.  ",i/2+1));
+            texto.append(String.format("%-8s",m));
+            if (++i%2==0) texto.append("\n");
+        }
+        historial.setText(texto.toString());
+        historial.setCaretPosition(texto.length());
+        relojes(partida);
+    }
+
+    public void relojes(Partida p) {
+        for (Color c:Color.values()) {
+            long s=(p.restante(c)+999)/1000;
+            JLabel l=relojes[c.ordinal()];
+            String reloj=s==0 && p.tablero.estado()!=EstadoPartida.TIEMPO &&
+                    p.tablero.estado()!=EstadoPartida.EMPATE_TIEMPO?"∞":String.format("%02d:%02d",s/60,s%60);
+            l.setText(reloj+"   "+(c==Color.BLANCAS?"B":"N")+" · "+p.nombre(c));
+            l.setForeground(c==p.tablero.turno()?MENTA:TEXTO);
         }
     }
 
-    private void seleccionar(int fila, int columna) {
-        if (tablero.estaTerminada()) return;
-        Pieza pieza = tablero.getPieza(fila, columna);
-        if (fila == filaSeleccionada && columna == columnaSeleccionada) {
-            filaSeleccionada = -1;
-            columnaSeleccionada = -1;
-            actualizar();
-        } else if (pieza != null && pieza.esBlanca() == tablero.esTurnoBlancas()) {
-            filaSeleccionada = fila;
-            columnaSeleccionada = columna;
-            actualizar();
-            mensaje.setText(pieza.getPokemon() + " (" + pieza.getTipo() + "): elige un destino resaltado.");
-        } else if (filaSeleccionada != -1) {
-            if (tablero.mover(filaSeleccionada, columnaSeleccionada, fila, columna)) {
-                filaSeleccionada = -1;
-                columnaSeleccionada = -1;
-            }
-            actualizar();
-        } else {
-            mensaje.setText("Selecciona una pieza del equipo que tiene el turno.");
-        }
+    public char promocion() {
+        String[] opciones={"Reina","Torre","Alfil","Caballo"};
+        int i=JOptionPane.showOptionDialog(this,"Elige una pieza","Promoción",JOptionPane.DEFAULT_OPTION,
+                JOptionPane.QUESTION_MESSAGE,null,opciones,opciones[0]);
+        return i<0?' ':"qrbn".charAt(i);
+    }
+    public void aviso(String texto) { JOptionPane.showMessageDialog(this,texto,"PokeFica",JOptionPane.INFORMATION_MESSAGE); }
+    public boolean confirmar(String texto) {
+        return JOptionPane.showConfirmDialog(this,texto,"PokeFica",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION;
+    }
+    public void clasificacion(Map<String,Integer> puntos) {
+        JTextArea lista=new JTextArea(12,26);
+        lista.setEditable(false);
+        puntos.entrySet().stream().sorted(Map.Entry.<String,Integer>comparingByValue().reversed())
+                .forEach(e->lista.append(e.getValue()+"    "+e.getKey()+"\n"));
+        if (puntos.isEmpty()) lista.setText("Sin jugadores registrados");
+        JOptionPane.showMessageDialog(this,new JScrollPane(lista),"Victorias",JOptionPane.PLAIN_MESSAGE);
     }
 
-    private void actualizar() {
-        turno.setText(tablero.esTurnoBlancas() ? "Turno: BLANCAS (azul)" : "Turno: NEGRAS (rojo)");
-        boolean jaqueBlancas = tablero.estaEnJaque(true);
-        boolean jaqueNegras = tablero.estaEnJaque(false);
-        if (tablero.estaTerminada()) {
-            turno.setText("PARTIDA TERMINADA");
-        } else if (jaqueBlancas || jaqueNegras) {
-            turno.setText(turno.getText() + " - ¡JAQUE!");
-        }
-        mensaje.setText(tablero.getMensaje());
-        for (int fila = 0; fila < 8; fila++) {
-            for (int columna = 0; columna < 8; columna++) {
-                JButton boton = botones[fila][columna];
-                boton.setEnabled(!tablero.estaTerminada());
-                Pieza pieza = tablero.getPieza(fila, columna);
-                Color fondo = (fila + columna) % 2 == 0
-                        ? new Color(240, 235, 219) : new Color(159, 183, 166);
-                boton.setBackground(fondo);
-                boton.setBorder(BorderFactory.createLineBorder(fondo, 3));
-                String coordenada = "" + (char) ('a' + columna) + (8 - fila);
-                if (pieza == null) {
-                    boton.setText("");
-                    boton.setToolTipText(coordenada + ": vacia");
-                } else {
-                    String equipo = pieza.esBlanca() ? "B" : "N";
-                    boton.setText("<html><center>" + pieza.getPokemon()
-                            + "<br>" + pieza.getTipo() + " · " + equipo + "</center></html>");
-                    boton.setForeground(pieza.esBlanca() ? new Color(20, 56, 130) : new Color(135, 25, 35));
-                    boton.setToolTipText(coordenada + ": " + pieza.getPokemon() + " / "
-                            + pieza.getTipo() + (pieza.esBlanca() ? " blanca" : " negra"));
-                }
-                boton.getAccessibleContext().setAccessibleName(boton.getToolTipText());
-                if (filaSeleccionada != -1
-                        && tablero.puedeMover(filaSeleccionada, columnaSeleccionada, fila, columna)) {
-                    boton.setBorder(BorderFactory.createLineBorder(new Color(36, 115, 70), 4));
-                }
-                if (fila == filaSeleccionada && columna == columnaSeleccionada) {
-                    boton.setBorder(BorderFactory.createLineBorder(new Color(220, 145, 0), 4));
-                }
-                if (pieza != null && pieza.getTipo().equals("Rey")
-                        && (pieza.esBlanca() ? jaqueBlancas : jaqueNegras)) {
-                    boton.setBackground(new Color(245, 165, 150));
-                }
+    public void sonido(int tipo) {
+        if (!audio.isSelected()) return;
+        Thread hilo=new Thread(()->{
+            AudioFormat formato=new AudioFormat(16000,8,1,true,false);
+            byte[] datos=new byte[800*tipo];
+            for (int i=0;i<datos.length;i++)
+                datos[i]=(byte)(70*Math.sin(i*0.29/tipo)*Math.exp(-5.0*i/datos.length));
+            try (SourceDataLine linea=AudioSystem.getSourceDataLine(formato)) {
+                linea.open(formato);
+                linea.start();
+                linea.write(datos,0,datos.length);
+                linea.drain();
+            } catch (LineUnavailableException | IllegalArgumentException ignored) {
+                // El juego sigue disponible en equipos sin salida de audio.
             }
-        }
+        });
+        hilo.setDaemon(true);
+        hilo.start();
     }
 }
