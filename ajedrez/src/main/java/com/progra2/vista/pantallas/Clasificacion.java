@@ -1,10 +1,12 @@
-package com.progra2.vista;
+package com.progra2.vista.pantallas;
+
+import com.progra2.vista.VentanaAjedrez;
 
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import javax.swing.*;
 
-final class Clasificacion extends JPanel {
+public final class Clasificacion extends JPanel {
     private static final Color MENTA=new Color(0x60e4c4), BLANCO=new Color(0xecf6ff),
             GRIS=new Color(0xa7bdcd), ORO=new Color(0xffd578);
     private static final int FILAS=4;
@@ -15,7 +17,7 @@ final class Clasificacion extends JPanel {
     private int[] victorias, puestos;
     private int inicio;
 
-    Clasificacion(VentanaAjedrez ventana) {
+    public Clasificacion(VentanaAjedrez ventana) {
         setLayout(null);
         for(int i=0;i<FILAS;i++) {
             jugadores[i]=new JLabel();
@@ -33,7 +35,7 @@ final class Clasificacion extends JPanel {
                 WHEN_IN_FOCUSED_WINDOW);
     }
 
-    void mostrar(String[] nombres,int[] victorias) {
+    public void mostrar(String[] nombres,int[] victorias) {
         this.nombres=nombres;
         this.victorias=victorias;
         puestos=new int[nombres.length];

@@ -1,4 +1,7 @@
-package com.progra2.vista;
+package com.progra2.vista.tablero;
+
+import com.progra2.modelo.piezas.Pieza;
+import com.progra2.vista.animaciones.Sprite;
 
 import com.progra2.controlador.Controlador;
 import com.progra2.modelo.*;
@@ -6,10 +9,10 @@ import com.progra2.modelo.Color;
 import java.awt.*;
 import javax.swing.*;
 
-final class PanelPartida extends JPanel {
+public final class PanelPartida extends JPanel {
     private static final java.awt.Color MENTA=new java.awt.Color(0x61e5c5),
             TEXTO=new java.awt.Color(0xeaf6fb), SUAVE=new java.awt.Color(0xa2bfca);
-    final JCheckBox audio=new JCheckBox("Sonido",true);
+    private final JCheckBox audio=new JCheckBox("Sonido",true);
     private final JLabel turno=texto(15), aviso=texto(12);
     private final JLabel[] nombres={texto(14),texto(14)}, relojes={texto(17),texto(17)};
     private final JLabel[] bajas={texto(13),texto(13)};
@@ -18,7 +21,7 @@ final class PanelPartida extends JPanel {
     private final JScrollPane scroll=new JScrollPane(historial);
     private int activo;
 
-    PanelPartida(Controlador control) {
+    public PanelPartida(Controlador control) {
         setLayout(null);
         setOpaque(false);
         setPreferredSize(new Dimension(284,0));
@@ -62,6 +65,8 @@ final class PanelPartida extends JPanel {
         return l;
     }
 
+    public boolean sonidoActivo() { return audio.isSelected(); }
+
     public void doLayout() {
         int h=getHeight();
         turno.setBounds(16,70,254,23);
@@ -78,7 +83,7 @@ final class PanelPartida extends JPanel {
         audio.setBounds(12,h-27,112,24);
     }
 
-    void actualizar(Partida partida,int origen) {
+    public void actualizar(Partida partida,int origen) {
         Tablero t=partida.tablero;
         activo=t.estaTerminada()?-1:t.turno().ordinal();
         turno.setText(t.estaTerminada()?"FIN DE PARTIDA":partida.juegaCPU()?"CPU PENSANDO…":
@@ -101,7 +106,7 @@ final class PanelPartida extends JPanel {
         repaint();
     }
 
-    void relojes(Partida p) {
+    public void relojes(Partida p) {
         for(Color c:Color.values()) {
             long s=(p.restante(c)+999)/1000;
             boolean libre=s==0 && p.tablero.estado()!=EstadoPartida.TIEMPO &&

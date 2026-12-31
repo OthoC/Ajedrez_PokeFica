@@ -1,5 +1,7 @@
 package com.progra2.modelo;
 
+import com.progra2.modelo.piezas.Pieza;
+
 // Pruebas sin bibliotecas: ejecutar main. Un fallo detiene la prueba.
 public class TableroPrueba {
     private static int comprobaciones = 0;

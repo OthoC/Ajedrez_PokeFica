@@ -1,4 +1,6 @@
-package com.progra2.modelo;
+package com.progra2.modelo.piezas;
+
+import com.progra2.modelo.Color;
 
 public abstract class Pieza {
     public final Color color;
@@ -18,9 +20,9 @@ public abstract class Pieza {
     public String icono() { return "" + (char)(0x265A + "kqrbnp".indexOf(codigo)); }
 
     // Desplazamiento de ataque. El tablero comprueba obstáculos y seguridad del rey.
-    abstract boolean ataca(int filas, int columnas);
+    public abstract boolean ataca(int filas, int columnas);
 
-    static Pieza crear(char tipo, Color color) {
+    public static Pieza crear(char tipo, Color color) {
         return switch (tipo) {
             case 'p' -> new Peon(color);
             case 'r' -> new Torre(color);

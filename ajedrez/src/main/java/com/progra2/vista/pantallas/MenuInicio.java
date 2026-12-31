@@ -1,13 +1,13 @@
-package com.progra2.vista;
+package com.progra2.vista.pantallas;
 
 import com.progra2.controlador.Controlador;
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 
-final class MenuInicio extends JPanel {
+public final class MenuInicio extends JPanel {
     private static final Color CLARO=new Color(0xeaf5fc), MENTA=new Color(0x57dfc5);
-    private static final Color CAMPO=new Color(0x283747), LINEA=new Color(0x435365);
+    private static final Color CAMPO=new Color(0x26394b), LINEA=new Color(0x395564);
     private final JTextField blancas=campo("Jugador 1","Blancas");
     private final JTextField negras=campo("Jugador 2","Negras");
     private final JCheckBox cpu=new JCheckBox("Jugar contra la computadora");
@@ -15,10 +15,12 @@ final class MenuInicio extends JPanel {
     private final JComboBox<String> tiempo=new JComboBox<>(new String[]{
         "Sin reloj","3 minutos","5 minutos","10 minutos","15 minutos","30 minutos","60 minutos"});
     private final JButton iniciar, cargar, victorias;
-    private int x,y,alto;
+    private final Portada portada=new Portada();
+    private int x,y,ancho;
 
-    MenuInicio(Controlador control) {
+    public MenuInicio(Controlador control) {
         setLayout(null);
+        add(portada);
         cpu.setOpaque(false);
         cpu.setContentAreaFilled(false);
         cpu.setBorderPainted(false);
@@ -52,14 +54,14 @@ final class MenuInicio extends JPanel {
                 return flecha;
             }
         });
-        tiempo.setFont(fuente(13,false));
+        tiempo.setFont(fuente(15,false));
         tiempo.setBackground(CAMPO);
         tiempo.setForeground(CLARO);
         tiempo.setBorder(BorderFactory.createEmptyBorder(0,0,0,0));
         add(tiempo);
         iniciar=boton("Iniciar partida",true);
         cargar=boton("Cargar partida",false);
-        victorias=boton("Victorias por jugador",false);
+        victorias=boton("Clasificación",false);
         iniciar.addActionListener(e->control.nueva(blancas.getText(),negras.getText(),
                 cpu.isSelected(),minutos[tiempo.getSelectedIndex()]));
         cargar.addActionListener(e->control.cargar());
@@ -81,7 +83,7 @@ final class MenuInicio extends JPanel {
         JTextField campo=new JTextField(valor);
         campo.getAccessibleContext().setAccessibleName(nombre);
         campo.setOpaque(false);
-        campo.setFont(fuente(13,false));
+        campo.setFont(fuente(15,false));
         campo.setForeground(CLARO);
         campo.setCaretColor(MENTA);
         campo.setDisabledTextColor(new Color(0x889aaa));
@@ -89,26 +91,24 @@ final class MenuInicio extends JPanel {
         return campo;
     }
 
-    // El formulario se compacta al reducir la altura de la ventana.
     public void doLayout() {
-        x=(getWidth()-326)/2;
-        alto=Math.min(464,getHeight()-110);
-        y=(getHeight()-alto+116)/2;
-        if (alto<460) y=getHeight()-alto-12;
-        colocar(cpu,24,58);
-        colocar(blancas,124,38);
-        colocar(negras,203,38);
-        colocar(tiempo,257,35);
-        colocar(iniciar,307,39);
-        colocar(cargar,357,36);
-        colocar(victorias,404,36);
-    }
-
-    private void colocar(JComponent c,int inicio,int altura) {
-        int margen=c==tiempo?34:c instanceof JTextField?12:0;
-        int derecha=c==tiempo?5:c instanceof JTextField?43:0;
-        int borde=c==tiempo?2:0;
-        c.setBounds(x+margen,y+inicio*alto/464+borde,326-margen-derecha,altura*alto/464-2*borde);
+        int total=Math.min(990,getWidth()*94/100);
+        int espacio=Math.min(54,total/18);
+        int tarjeta=Math.max(362,(total-espacio)*4/9);
+        int izquierda=(getWidth()-total)/2;
+        int dibujo=total-tarjeta-espacio;
+        portada.setBounds(izquierda,0,dibujo,getHeight());
+        x=izquierda+dibujo+espacio+28;
+        y=(getHeight()-482)/2;
+        ancho=tarjeta-56;
+        int mitad=(ancho-10)/2;
+        cpu.setBounds(x,y+91,ancho,68);
+        blancas.setBounds(x+14,y+198,mitad-28,44);
+        negras.setBounds(x+mitad+24,y+198,mitad-28,44);
+        tiempo.setBounds(x+12,y+284,ancho-17,39);
+        iniciar.setBounds(x,y+343,ancho,48);
+        cargar.setBounds(x,y+404,mitad,45);
+        victorias.setBounds(x+mitad+10,y+404,mitad,45);
     }
 
     private static Graphics2D pincel(Graphics g) {
@@ -125,8 +125,8 @@ final class MenuInicio extends JPanel {
                 Graphics2D p=pincel(g);
                 int w=getWidth(),h=getHeight(),cy=h/2;
                 boolean activo=getModel().isRollover() || hasFocus();
-                if (principal) p.setPaint(new GradientPaint(0,0,MENTA,w,0,new Color(0x21bc90)));
-                else p.setColor(new Color(0x203e49));
+                if (principal) p.setPaint(new GradientPaint(0,0,new Color(0x64eccd),w,0,new Color(0x2bcaac)));
+                else p.setColor(new Color(0x203643));
                 p.fillRoundRect(1,1,w-2,h-2,15,15);
                 if (activo) {
                     p.setColor(new Color(255,255,255,27));
@@ -135,24 +135,14 @@ final class MenuInicio extends JPanel {
                 if (getModel().isPressed()) p.translate(0,1);
                 p.setColor(activo?CLARO:principal?MENTA:new Color(0x37616b));
                 p.drawRoundRect(1,1,w-3,h-3,15,15);
-                p.setFont(fuente(13,true));
-                int izq=(w-p.getFontMetrics().stringWidth(nombre)-24)/2;
-                p.setColor(principal?new Color(0x103634):CLARO);
-                p.drawString(nombre,izq+24,cy+5);
-                p.translate(izq,cy);
+                p.setFont(fuente(principal?16:14,true));
+                int inicio=(w-p.getFontMetrics().stringWidth(nombre))/2;
+                p.setColor(principal?new Color(0x092c31):CLARO);
                 if (principal) {
-                    p.drawPolygon(new int[]{1,1,12},new int[]{-7,7,0},3);
-                } else {
-                    p.setColor(new Color(0x92dfda));
-                    if (this==cargar) {
-                        p.drawPolyline(new int[]{0,0,5,8,14,14},new int[]{6,-6,-6,-3,-3,0},6);
-                        p.drawPolygon(new int[]{0,3,16,13},new int[]{6,-1,-1,6},4);
-                    } else {
-                        p.drawOval(3,-2,10,10);
-                        p.drawPolyline(new int[]{5,0,5,8,11,16,11},new int[]{-1,-7,-7,-3,-7,-7,-1},7);
-                        p.fillOval(7,2,3,3);
-                    }
+                    p.fillPolygon(new int[]{inicio-15,inicio-15,inicio-4},new int[]{cy-7,cy+7,cy},3);
+                    inicio+=11;
                 }
+                p.drawString(nombre,inicio,cy+5);
                 p.dispose();
             }
         };
@@ -201,87 +191,76 @@ final class MenuInicio extends JPanel {
         g.dispose();
     }
 
-    private void titulo(Graphics2D p) {
-        int centro=getWidth()/2;
-        int base=y-(y>=130?74:49);
-        p.setFont(fuente(y>=130?45:33,true));
-        int inicio=centro-p.getFontMetrics().stringWidth("PokeFica")/2-17;
-        p.setPaint(new GradientPaint(inicio,0,new Color(0x65e7ac),centro+110,0,new Color(0x45bfbd)));
-        p.drawString("PokeFica",inicio,base);
-        p.setFont(new Font("Segoe UI Symbol",Font.PLAIN,32));
-        p.drawString("♘",2*centro-inicio-33,base);
-        p.setFont(fuente(14,false));
-        p.setColor(new Color(0xa1dcd7));
-        String subtitulo="A J E D R E Z   /   P A R T I D A   L O C A L";
-        p.drawString(subtitulo,centro-p.getFontMetrics().stringWidth(subtitulo)/2,base+26);
-        p.setColor(MENTA);
-        p.fillRoundRect(centro-40,y-(y>=130?27:12),80,3,3,3);
+    private void fondoInicio(Graphics2D p) {
+        int w=getWidth(),h=getHeight();
+        p.setColor(new Color(0x0e1728));
+        p.fillRect(0,0,w,h);
+        p.setPaint(new RadialGradientPaint(w*.08f,h*.8f,w*.54f,
+                new float[]{0,1},new Color[]{new Color(0x17424a),new Color(23,66,74,0)}));
+        p.fillRect(0,0,w,h);
+        p.setPaint(new RadialGradientPaint(w*.95f,h*.08f,w*.49f,
+                new float[]{0,1},new Color[]{new Color(0x133e45),new Color(19,62,69,0)}));
+        p.fillRect(0,0,w,h);
+        for(int i=0;i<w;i+=45) {
+            for(int j=0;j<h;j+=45) {
+                if((i/45+j/45)%2==0) {
+                    int alfa=(int)(12*Math.abs(1-i/(double)w-j/(double)h));
+                    p.setColor(new Color(114,255,222,alfa));
+                    p.fillRect(i,j,45,45);
+                }
+            }
+        }
     }
 
-    private void entrada(Graphics2D p,JComponent c) {
-        int arriba=c.getY(),h=c.getHeight(),cy=arriba+h/2;
-        p.setColor(CAMPO);
-        p.fillRoundRect(x,arriba,326,h,14,14);
-        p.setColor(c.hasFocus()?MENTA:LINEA);
-        p.drawRoundRect(x,arriba,326,h,14,14);
-        if (c==tiempo) {
-            p.setColor(new Color(0x95d3d0));
-            p.drawOval(x+14,cy-6,12,12);
-            p.drawLine(x+20,cy,x+20,cy-4);
-            p.drawLine(x+20,cy,x+23,cy+1);
-            p.drawLine(x+18,cy-9,x+22,cy-9);
-            return;
-        }
-        p.setColor(LINEA);
-        p.drawLine(x+287,arriba+1,x+287,arriba+h-1);
-        p.setColor(new Color(0xa5b7c4));
-        p.drawOval(x+303,cy-8,7,7);
-        p.drawArc(x+300,cy+1,13,10,0,180);
-        p.drawLine(x+300,cy+6,x+313,cy+6);
-        p.setFont(new Font("Segoe UI Symbol",Font.PLAIN,18));
+    private void entrada(Graphics2D p,JTextField campo,String texto,String peon) {
+        int izq=campo.getX()-14;
         p.setColor(CLARO);
-        p.drawString(c==blancas?"♙":"♟",x,arriba-8);
-        p.setFont(fuente(13,true));
-        p.drawString(c==blancas?"Blancas":"Negras",x+25,arriba-10);
+        p.setFont(new Font("Segoe UI Symbol",Font.PLAIN,16));
+        p.drawString(peon,izq,y+189);
+        p.setFont(fuente(14,true));
+        p.drawString(texto,izq+18,y+189);
+        p.setColor(CAMPO);
+        p.fillRoundRect(izq,y+198,campo.getWidth()+28,44,19,19);
+        p.setColor(campo.hasFocus()?MENTA:LINEA);
+        p.drawRoundRect(izq,y+198,campo.getWidth()+28,44,19,19);
     }
 
     protected void paintComponent(Graphics g) {
         Graphics2D p=pincel(g);
-        fondo(p,getWidth(),getHeight());
-        titulo(p);
-        p.setColor(new Color(0,0,0,48));
-        p.fillRoundRect(x-27,y+5,380,alto+3,28,28);
-        p.setPaint(new GradientPaint(x,y,new Color(0x1c3040),x+300,y+alto,new Color(0x162535)));
-        p.fillRoundRect(x-24,y,374,alto,25,25);
-        p.setColor(new Color(0x32505c));
-        p.drawRoundRect(x-24,y,374,alto,25,25);
-        int cy=cpu.getY()+cpu.getHeight()/2;
-        p.setColor(new Color(0x203743));
-        p.fillRoundRect(x,cpu.getY(),326,cpu.getHeight(),15,15);
-        p.setColor(cpu.hasFocus()?MENTA:new Color(0x355762));
-        p.drawRoundRect(x,cpu.getY(),326,cpu.getHeight(),15,15);
-        p.setColor(new Color(0x9ee2dc));
-        p.drawRoundRect(x+14,cy-7,16,11,2,2);
-        p.drawLine(x+22,cy+4,x+22,cy+7);
-        p.drawLine(x+16,cy+7,x+28,cy+7);
-        p.setFont(fuente(13,true));
+        fondoInicio(p);
+        p.setColor(new Color(5,12,23,52));
+        p.fillRoundRect(x-30,y+7,ancho+60,482,44,44);
+        p.setPaint(new GradientPaint(x,y,new Color(0x1c3343),x+ancho,y+482,new Color(0x142333)));
+        p.fillRoundRect(x-28,y,ancho+56,482,44,44);
+        p.setColor(new Color(0x345463));
+        p.drawRoundRect(x-28,y,ancho+56,482,44,44);
+        p.drawLine(x,y+75,x+ancho,y+75);
         p.setColor(CLARO);
-        p.drawString(cpu.getText(),x+42,cy-2);
+        p.setFont(fuente(26,true));
+        p.drawString("Nueva partida",x,y+54);
+        p.setColor(new Color(0x203f48));
+        p.fillRoundRect(x,y+91,ancho,68,22,22);
+        p.setColor(cpu.hasFocus()?MENTA:new Color(0x345b64));
+        p.drawRoundRect(x,y+91,ancho,68,22,22);
+        p.setFont(fuente(14,true));
+        p.setColor(CLARO);
+        p.drawString(cpu.getText(),x+15,y+121);
         p.setFont(fuente(12,false));
-        p.setColor(new Color(0xa6bcc5));
-        p.drawString(cpu.isSelected()?"La IA juega con negras":"Dos jugadores locales",x+42,cy+14);
-        p.setColor(cpu.isSelected()?MENTA:new Color(0x546979));
-        p.fillRoundRect(x+272,cy-11,41,22,22,22);
+        p.setColor(new Color(0xa6bdca));
+        p.drawString(cpu.isSelected()?"La IA juega con negras":"Dos jugadores locales",x+15,y+140);
+        p.setColor(cpu.isSelected()?MENTA:new Color(0x526877));
+        p.fillRoundRect(x+ancho-58,y+113,43,24,24,24);
         p.setColor(Color.WHITE);
-        p.fillOval(x+(cpu.isSelected()?293:275),cy-8,16,16);
-        entrada(p,blancas);
-        entrada(p,negras);
-        entrada(p,tiempo);
-        // Resplandor alrededor de la acción principal.
-        p.setColor(new Color(55,236,188,6));
-        for (int i=12;i>0;i-=2) {
-            p.fillRoundRect(x-i,iniciar.getY()-i,326+2*i,iniciar.getHeight()+2*i,16+i,16+i);
-        }
+        p.fillOval(x+ancho-(cpu.isSelected()?36:55),y+116,18,18);
+        entrada(p,blancas,"Blancas","♙");
+        entrada(p,negras,"Negras","♟");
+        p.setFont(fuente(14,true));
+        p.setColor(CLARO);
+        p.drawString("Tiempo por jugador",x,y+273);
+        p.setColor(CAMPO);
+        p.fillRoundRect(x,y+281,ancho,45,19,19);
+        p.setColor(tiempo.hasFocus()?MENTA:LINEA);
+        p.drawRoundRect(x,y+281,ancho,45,19,19);
         p.dispose();
     }
 }

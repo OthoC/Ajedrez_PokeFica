@@ -1,5 +1,16 @@
 package com.progra2.vista;
 
+import com.progra2.modelo.piezas.Pieza;
+import com.progra2.modelo.piezas.Rey;
+import com.progra2.vista.animaciones.Sprite;
+import com.progra2.vista.pantallas.Clasificacion;
+import com.progra2.vista.pantallas.MenuInicio;
+import com.progra2.vista.pantallas.Resultado;
+import com.progra2.vista.tablero.Casilla;
+import com.progra2.vista.tablero.Ficha;
+import com.progra2.vista.tablero.PanelPartida;
+import com.progra2.vista.tablero.TableroAnimado;
+
 import com.progra2.controlador.Controlador;
 import com.progra2.modelo.*;
 import javax.swing.*;
@@ -77,7 +88,7 @@ public class VentanaAjedrez extends JPanel {
         resultado.mostrar(partida);
         cartas.show(raiz,"resultado");
     }
-    void verTablero() { cartas.show(raiz,"juego"); }
+    public void verTablero() { cartas.show(raiz,"juego"); }
     public void dibujar(Partida partida,int origen) {
         cartas.show(raiz,"juego");
         Tablero t=partida.tablero;
@@ -129,7 +140,7 @@ public class VentanaAjedrez extends JPanel {
     }
 
     public void sonido(int tipo) {
-        if (!lateral.audio.isSelected()) return;
+        if (!lateral.sonidoActivo()) return;
         Thread hilo=new Thread(()->{
             AudioFormat formato=new AudioFormat(16000,8,1,true,false);
             byte[] datos=new byte[800*tipo];

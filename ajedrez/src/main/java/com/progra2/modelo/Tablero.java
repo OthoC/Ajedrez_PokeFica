@@ -1,5 +1,12 @@
 package com.progra2.modelo;
 
+import com.progra2.modelo.piezas.Alfil;
+import com.progra2.modelo.piezas.Caballo;
+import com.progra2.modelo.piezas.Peon;
+import com.progra2.modelo.piezas.Pieza;
+import com.progra2.modelo.piezas.Rey;
+import com.progra2.modelo.piezas.Torre;
+
 import java.util.*;
 import static com.progra2.modelo.Color.*;
 import static com.progra2.modelo.EstadoPartida.*;

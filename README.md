@@ -34,11 +34,27 @@ Las fichas predeterminadas usan símbolos de ajedrez de las fuentes instaladas. 
 
 ## Organización
 
-- `aplicacion/Main` crea la ventana en el hilo de eventos de Swing.
-- `modelo/Pieza` y sus seis subclases definen los desplazamientos de ataque. `Tablero` comprueba los obstáculos, simula las jugadas y protege al rey. Las posiciones conservan turno, derechos de enroque, captura al paso y contador de medias jugadas.
-- `modelo/Partida` gestiona jugadores, relojes y archivos. Al cargar reconstruye la partida validando cada movimiento.
-- `controlador/Controlador` coordina las acciones y ejecuta `Computadora` en segundo plano sobre una copia del tablero.
-- `vista/VentanaAjedrez` y `vista/Ficha` presentan el menú, el tablero y sus controles.
+El código principal está en `ajedrez/src/main/java/com/progra2/`.
+
+```text
+com/progra2/
+├── aplicacion/          Main
+├── controlador/         Controlador
+├── modelo/              Tablero, Movimiento, Color, Partida, EstadoPartida, Computadora
+│   └── piezas/          Pieza, Peon, Torre, Caballo, Alfil, Reina, Rey
+└── vista/               VentanaAjedrez
+    ├── pantallas/       MenuInicio, Clasificacion, Resultado
+    ├── tablero/         Casilla, Ficha, PanelPartida, TableroAnimado
+    └── animaciones/     Sprite, EfectoCaptura
+```
+
+Para cambiar cómo ataca una pieza, abre su clase en `modelo/piezas`. Las reglas
+que dependen de otras piezas, como los bloqueos y el jaque, se comprueban en
+`modelo/Tablero`. El reloj y las partidas guardadas se gestionan en `modelo/Partida`.
+
+`VentanaAjedrez` conecta las pantallas con el tablero. `TableroAnimado` coordina
+los movimientos, `Sprite` lee las imágenes de `src/main/resources` y
+`EfectoCaptura` dibuja el impacto.
 
 ## Pruebas
 

@@ -1,9 +1,11 @@
 package com.progra2.vista;
 
-import com.progra2.modelo.Reina;
-import com.progra2.modelo.Alfil;
-import com.progra2.modelo.Torre;
-import com.progra2.modelo.Caballo;
+import com.progra2.vista.animaciones.Sprite;
+
+import com.progra2.modelo.piezas.Reina;
+import com.progra2.modelo.piezas.Alfil;
+import com.progra2.modelo.piezas.Torre;
+import com.progra2.modelo.piezas.Caballo;
 import com.progra2.modelo.Color;
 
 import java.awt.*;

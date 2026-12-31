@@ -1,6 +1,6 @@
-package com.progra2.vista;
+package com.progra2.vista.tablero;
 
-import com.progra2.modelo.Pieza;
+import com.progra2.modelo.piezas.Pieza;
 import java.awt.*;
 import java.io.IOException;
 import java.nio.file.*;
@@ -10,7 +10,7 @@ import java.awt.geom.*;
 import javax.swing.Icon;
 
 // Silueta escalable con borde y sombra, a partir del glifo de ajedrez local.
-final class Ficha implements Icon {
+public final class Ficha implements Icon {
     private final Pieza pieza;
     private static final Map<String,Optional<Image>> imagenes=new HashMap<>();
     private static Optional<Image> cargar(String nombre) {
@@ -30,7 +30,7 @@ final class Ficha implements Icon {
             if (f.canDisplay('♚') && f.canDisplay('♟')) return f.deriveFont(80f);
         return new Font("SansSerif",Font.BOLD,80);
     }
-    Ficha(Pieza pieza) { this.pieza=pieza; }
+    public Ficha(Pieza pieza) { this.pieza=pieza; }
     public int getIconWidth() { return 32; }
     public int getIconHeight() { return 32; }
     public void paintIcon(Component c, Graphics g, int x, int y) {

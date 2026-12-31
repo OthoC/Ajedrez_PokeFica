@@ -1,24 +1,24 @@
-package com.progra2.vista;
+package com.progra2.vista.animaciones;
 
 import java.awt.*;
-import com.progra2.modelo.*;
+import com.progra2.modelo.piezas.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import javax.imageio.ImageIO;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.*;
 
-final class Sprite {
+public final class Sprite {
     private static final String[] ACCIONES={"Idle","Hop","Walk","Attack","Hurt","Pose"};
-    static final Sprite PIKACHU=new Sprite("pikachu",36);
-    static final Sprite MEWTWO=new Sprite("mewtwo",38);
-    static final Sprite MEW=new Sprite("mew",37);
-    static final Sprite ALAKAZAM=new Sprite("alakazam",35);
-    static final Sprite SNORLAX=new Sprite("snorlax",38);
-    static final Sprite RAPIDASH=new Sprite("rapidash",41);
+    public static final Sprite PIKACHU=new Sprite("pikachu",36);
+    public static final Sprite MEWTWO=new Sprite("mewtwo",38);
+    public static final Sprite MEW=new Sprite("mew",37);
+    public static final Sprite ALAKAZAM=new Sprite("alakazam",35);
+    public static final Sprite SNORLAX=new Sprite("snorlax",38);
+    public static final Sprite RAPIDASH=new Sprite("rapidash",41);
     private final int escalaBase;
 
-    static Sprite de(Pieza pieza) {
+    public static Sprite de(Pieza pieza) {
         Sprite sprite=null;
         if (pieza instanceof Peon) sprite=PIKACHU;
         else if (pieza instanceof Rey) sprite=MEWTWO;
@@ -73,7 +73,7 @@ final class Sprite {
             System.err.println(carpeta+" no disponible. "+error);
         }
     }
-    boolean disponible() {
+    public boolean disponible() {
         for (Hoja hoja:hojas) if (hoja==null) return false;
         return true;
     }
@@ -81,7 +81,7 @@ final class Sprite {
         return Integer.parseInt(e.getElementsByTagName(campo).item(0).getTextContent());
     }
 
-    void pintar(Graphics2D g,String accion,double ciclo,int fila,int x,int y,int lado) {
+    public void pintar(Graphics2D g,String accion,double ciclo,int fila,int x,int y,int lado) {
         Hoja hoja=hojas[indice(accion)];
         // De perfil se distinguen mejor las patas y la crin.
         if (this==RAPIDASH && accion.equals("Idle")) fila=fila==4 ? 3 : 7;

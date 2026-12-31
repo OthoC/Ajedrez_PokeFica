@@ -1,12 +1,12 @@
-package com.progra2.vista;
+package com.progra2.vista.tablero;
 
 import java.awt.*;
 import javax.swing.JButton;
 
-final class Casilla extends JButton {
+public final class Casilla extends JButton {
     private final int indice;
 
-    Casilla(int indice) {
+    public Casilla(int indice) {
         this.indice=indice;
         setContentAreaFilled(false);
         setCursor(new Cursor(Cursor.HAND_CURSOR));

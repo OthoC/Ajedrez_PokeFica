@@ -1,5 +1,7 @@
 package com.progra2.modelo;
 
+import com.progra2.modelo.piezas.Torre;
+
 import java.nio.file.*;
 import java.util.Arrays;
 import static com.progra2.modelo.EstadoPartida.*;

@@ -1,10 +1,14 @@
-package com.progra2.vista;
+package com.progra2.vista.tablero;
+
+import com.progra2.modelo.piezas.Pieza;
+import com.progra2.vista.animaciones.Sprite;
+import com.progra2.vista.animaciones.EfectoCaptura;
 
 import com.progra2.modelo.*;
 import java.awt.*;
 import javax.swing.*;
 
-final class TableroAnimado extends JPanel {
+public final class TableroAnimado extends JPanel {
     private final Timer pulso=new Timer(24,e->avanzar());
     private Tablero tablero;
     private int seleccion=-1;
@@ -15,22 +19,22 @@ final class TableroAnimado extends JPanel {
     private Viaje viaje;
     private static long ahora() { return System.nanoTime()/1000000; }
 
-    TableroAnimado() {
+    public TableroAnimado() {
         super(new GridLayout(8,8));
         addHierarchyListener(e->{ if (isShowing()) pulso.start(); else pulso.stop(); });
     }
-    void actualizar(Tablero t,int origen) {
+    public void actualizar(Tablero t,int origen) {
         tablero=t;
         if (origen!=seleccion) salto=ahora();
         seleccion=origen;
     }
-    void cancelar() { viaje=null; }
-    boolean ocupado() { return viaje!=null; }
+    public void cancelar() { viaje=null; }
+    public boolean ocupado() { return viaje!=null; }
 
-    void iniciar(Movimiento m,Pieza atacante,Pieza victima,int casilla,Runnable fin) {
+    public void iniciar(Movimiento m,Pieza atacante,Pieza victima,int casilla,Runnable fin) {
         viaje=new Viaje(m,atacante,victima,casilla,ahora(),fin);
     }
-    boolean ocultar(int i) { return viaje!=null && i==viaje.m.hasta(); }
+    public boolean ocultar(int i) { return viaje!=null && i==viaje.m.hasta(); }
 
     private void avanzar() {
         if (viaje!=null && ahora()-viaje.inicio>=viaje.duracion()) {

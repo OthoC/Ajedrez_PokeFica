@@ -1,5 +1,8 @@
 package com.progra2.modelo;
 
+import com.progra2.modelo.piezas.Peon;
+import com.progra2.modelo.piezas.Pieza;
+
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 

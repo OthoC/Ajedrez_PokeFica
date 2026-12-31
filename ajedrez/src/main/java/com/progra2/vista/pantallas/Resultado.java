@@ -1,11 +1,14 @@
-package com.progra2.vista;
+package com.progra2.vista.pantallas;
+
+import com.progra2.vista.VentanaAjedrez;
+import com.progra2.vista.animaciones.Sprite;
 
 import com.progra2.controlador.Controlador;
 import com.progra2.modelo.Partida;
 import java.awt.*;
 import javax.swing.*;
 
-final class Resultado extends JPanel {
+public final class Resultado extends JPanel {
     private static final Color MENTA=new Color(0x62e9ca), ORO=new Color(0xffd677);
     private final JButton revancha=boton("Revancha",true);
     private final JButton revisar=boton("Ver tablero",false);
@@ -16,7 +19,7 @@ final class Resultado extends JPanel {
     private String motivo="", resumen="";
     private long inicio;
 
-    Resultado(Controlador control,VentanaAjedrez vista) {
+    public Resultado(Controlador control,VentanaAjedrez vista) {
         setLayout(null);
         nombre.setForeground(Color.WHITE);
         nombre.putClientProperty("html.disable",Boolean.TRUE);
@@ -30,7 +33,7 @@ final class Resultado extends JPanel {
         });
     }
 
-    void mostrar(Partida partida) {
+    public void mostrar(Partida partida) {
         var tablero=partida.tablero;
         var ganador=tablero.ganador();
         empate=ganador==null;

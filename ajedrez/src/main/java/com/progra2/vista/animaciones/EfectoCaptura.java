@@ -1,10 +1,10 @@
-package com.progra2.vista;
+package com.progra2.vista.animaciones;
 
-import com.progra2.modelo.*;
+import com.progra2.modelo.piezas.*;
 import java.awt.*;
 import java.awt.Color;
 
-final class EfectoCaptura {
+public final class EfectoCaptura {
     private static Color tono(Pieza pieza) {
         if (pieza instanceof Peon) return new Color(0xffd631);
         if (pieza instanceof Caballo) return new Color(0xff742d);
@@ -14,7 +14,7 @@ final class EfectoCaptura {
         return new Color(0x89bfff);
     }
 
-    static void pintar(Graphics2D g,Pieza pieza,long ms,int x,int y,int tx,int ty,int lado) {
+    public static void pintar(Graphics2D g,Pieza pieza,long ms,int x,int y,int tx,int ty,int lado) {
         if (ms<300 || ms>=710 || lado<=0) return;
         Graphics2D p=(Graphics2D)g.create();
         p.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
